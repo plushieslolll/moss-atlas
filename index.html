@@ -1,0 +1,26 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Moss Atlas</title>
+<style>*{box-sizing:border-box}body{--a:#a8f7bf;margin:auto;max-width:780px;padding:7vh 5vw;background:radial-gradient(ellipse at top right,#292443,transparent 65%),#100f19;color:#faf6ff;font:17px/1.55 system-ui;min-height:100vh}small,a{color:var(--a);font: bold 13px monospace;letter-spacing:2px}h1{font-size:clamp(38px,8vw,76px);letter-spacing:-.06em;line-height:1;margin:24px 0}p{color:#c7c2d6}button,input,textarea{font:inherit;border:0;border-radius:12px;padding:12px;background:#302d40;color:white;margin:4px;max-width:96%}button{cursor:pointer;background:var(--a);color:#151222;font-weight:bold}button:hover{filter:brightness(1.15)}canvas,textarea{width:100%;margin:20px 0;border-radius:16px;image-rendering:pixelated}textarea{max-width:100%;font:16px/1.6 monospace}footer{margin-top:42px}#result{white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 0}input[type=color]{padding:3px;height:50px;width:80px;vertical-align:middle}</style>
+<small>✦ PLUSH / PLAYGROUND</small><h1>Moss Atlas</h1><p>Turn a word into a pixel island. Share the seed to recreate it or save the map as a PNG.</p><input aria-label="Island seed" id=seed value=Plushie maxlength=80><button id=roll>Surprise me</button><canvas width=160 height=112 id=map></canvas><button id=save>Save PNG</button><div id=result aria-live=polite></div><footer><a href="https://github.com/plushieslolll/moss-atlas">SOURCE</a> · <a href="https://github.com/davidbau/seedrandom">davidbau/seedrandom</a></footer>
+<script>!function(f,a,c){var s,l=256,p="random",d=c.pow(l,6),g=c.pow(2,52),y=2*g,h=l-1;function n(n,t,r){function e(){for(var n=u.g(6),t=d,r=0;n<g;)n=(n+r)*l,t*=l,r=u.g(1);for(;y<=n;)n/=2,t/=2,r>>>=1;return(n+r)/t}var o=[],i=j(function n(t,r){var e,o=[],i=typeof t;if(r&&"object"==i)for(e in t)try{o.push(n(t[e],r-1))}catch(n){}return o.length?o:"string"==i?t:t+"\0"}((t=1==t?{entropy:!0}:t||{}).entropy?[n,S(a)]:null==n?function(){try{var n;return s&&(n=s.randomBytes)?n=n(l):(n=new Uint8Array(l),(f.crypto||f.msCrypto).getRandomValues(n)),S(n)}catch(n){var t=f.navigator,r=t&&t.plugins;return[+new Date,f,r,f.screen,S(a)]}}():n,3),o),u=new m(o);return e.int32=function(){return 0|u.g(4)},e.quick=function(){return u.g(4)/4294967296},e.double=e,j(S(u.S),a),(t.pass||r||function(n,t,r,e){return e&&(e.S&&v(e,u),n.state=function(){return v(u,{})}),r?(c[p]=n,t):n})(e,i,"global"in t?t.global:this==c,t.state)}function m(n){var t,r=n.length,u=this,e=0,o=u.i=u.j=0,i=u.S=[];for(r||(n=[r++]);e<l;)i[e]=e++;for(e=0;e<l;e++)i[e]=i[o=h&o+n[e%r]+(t=i[e])],i[o]=t;(u.g=function(n){for(var t,r=0,e=u.i,o=u.j,i=u.S;n--;)t=i[e=h&e+1],r=r*l+i[h&(i[e]=i[o=h&o+t])+(i[o]=t)];return u.i=e,u.j=o,r})(l)}function v(n,t){return t.i=n.i,t.j=n.j,t.S=n.S.slice(),t}function j(n,t){for(var r,e=n+"",o=0;o<e.length;)t[h&o]=h&(r^=19*t[h&o])+e.charCodeAt(o++);return S(t)}function S(n){return String.fromCharCode.apply(0,n)}if(j(c.random(),a),"object"==typeof module&&module.exports){module.exports=n;try{s=require("crypto")}catch(n){}}else"function"==typeof define&&define.amd?define(function(){return n}):c["seed"+p]=n}("undefined"!=typeof self?self:this,[],Math);
+</script><script>
+const el=id=>document.getElementById(id)
+function island(seed){
+const rng=new Math.seedrandom(seed),waves=Array.from({length:20},(_,i)=>[rng()*(i+1),rng()*(i+1),rng()*6])
+return Array.from({length:160*112},(_,i)=>{
+let x=(i%160-80)/65,y=(Math.floor(i/160)-56)/46
+let h=1-x*x-y*y+waves.reduce((v,[a,b,c],j)=>v+Math.cos(a*x+b*y+c)*.24/(1+j*.18),0)+rng()*.07
+return [-.32,-.09,0,.12,.42,.8,1.14,1.4,Infinity].findIndex(t=>h<t)
+})
+}
+// UI
+const map=el('map'),ctx=map.getContext('2d'),seed=el('seed')
+function render(){
+let land=0
+island(seed.value).forEach((v,i)=>{ctx.fillStyle=['#142c55','#21548a','#41b6bf','#ffe3a1','#9dc969','#4a995e','#236555','#8c9198','#f2ffff'][v];ctx.fillRect(i%160,Math.floor(i/160),1,1);if(v>=3)land++})
+el('result').textContent=Math.round(land/179.2)+'% land · 160 × 112 pixels'
+}
+seed.oninput=render
+el('roll').onclick=()=>{seed.value=Math.random().toString(36).slice(2,9);render()}
+el('save').onclick=()=>{let a=document.createElement('a');a.href=map.toDataURL();a.download='island.png';a.click()}
+render()
+</script></html>
