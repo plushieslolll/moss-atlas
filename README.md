@@ -1,5 +1,7 @@
 # Moss Atlas
 
+[Visit Moonlake](https://plushieslolll.github.io/moss-atlas/#seed=moonlake&theme=night). Switch colors without moving the coastline, copy a link to your island or send its sea and land colors to Sugar Spectrum.
+
 Turn a word into a pixel island. Share the seed to recreate it or save the map as a PNG.
 
 [Open demo](https://plushieslolll.github.io/moss-atlas/) or download index.html for offline use. All processing happens in your browser.
